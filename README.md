@@ -57,7 +57,7 @@ npm install && npm run dev
 
 ### Worked example
 
-Running `/clone-from-artifacts https://www.apple.com/iphone/` produces [`targets/apple/iphone/`](targets/apple/iphone/) and this page. Every image is served from `public/assets/`; nothing is fetched from apple.com at runtime:
+Running `/clone-from-artifacts https://www.apple.com/iphone/` produces [`targets/apple/iphone/`](targets/apple/iphone/) and this page — one page, the one you pointed at. Every image is served from `public/assets/`; nothing is fetched from apple.com at runtime, though the nav links still point at the real site:
 
 ![Cloned apple.com/iphone rendered by the generated Next.js app](docs/example-apple-iphone.png)
 
@@ -139,6 +139,7 @@ Where you should expect manual work:
 | Client-rendered SPA | Handled — capture runs a real browser and dumps the rendered DOM |
 | Behavior driven by the site's own JS | The converter drops `<script>` blocks; you port the behaviors it lists to client components |
 | `<canvas>` / WebGL / video-driven scenes | Not reconstructible from CSS — the screenshot tells you they exist, and they're reported as `UNVERIFIED` |
+| A whole multi-page site | One page per run. Run it per URL — pages of one site share a site folder — but nothing yet stitches them into a single app with internal routing |
 | Licensed webfonts | Not carried over; substitute or self-host a file you have rights to |
 | Auth-walled, bot-walled, or geo-varying pages | Automatic capture can't reach these — capture them yourself and pass the paths |
 
