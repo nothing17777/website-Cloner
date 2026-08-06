@@ -1,4 +1,4 @@
-# website-Cloner
+# Website-Cloner
 
 Rebuild **any** webpage from **static artifacts** — no live browser required — and emit a self-contained Next.js app you can deploy and edit.
 
