@@ -1,6 +1,8 @@
 # website-Cloner
 
-Rebuild a webpage from **static artifacts** — no live browser required — and emit a self-contained Next.js app you can deploy and edit.
+Rebuild **any** webpage from **static artifacts** — no live browser required — and emit a self-contained Next.js app you can deploy and edit.
+
+Nothing here is tied to a particular site. You point it at a URL, hand it four files, and it namespaces the whole job under `targets/<site>/` — landing pages, docs sites, dashboards, marketing pages, whatever you can capture. The apple.com/iphone clone in this repo is just the worked example.
 
 You supply four inputs:
 
@@ -20,28 +22,30 @@ You get back a runnable front-end codebase reproducing that page.
 **2. Open Claude Code in this repo and give it the prompt:**
 
 ```
-/clone-from-artifacts https://www.apple.com/iphone/ ~/Downloads/iphone.png ~/Downloads/iphone.css ~/Downloads/iphone.html
+/clone-from-artifacts <url> <screenshot-path> <css-path> <html-path>
 ```
 
 Or in plain language, if you'd rather not use the slash command:
 
-> Clone https://www.apple.com/iphone/ from these artifacts. Screenshot is at
-> ~/Downloads/iphone.png, the CSS at ~/Downloads/iphone.css, the HTML at
-> ~/Downloads/iphone.html. Follow the clone-from-artifacts skill through
-> Phase 6 so I get a self-contained Next.js app.
+> Clone `<url>` from these artifacts. Screenshot is at `<screenshot-path>`,
+> the CSS at `<css-path>`, the HTML at `<html-path>`. Follow the
+> clone-from-artifacts skill through Phase 6 so I get a self-contained
+> Next.js app.
 
-**3. What happens.** The agent parks the inputs in `targets/apple/iphone/artifacts/`, crops the screenshot into section references, resolves the CSS cascade by hand, writes a spec per section, dispatches a builder per spec, assembles the page, visually diffs it against your screenshot, then converts the result into `targets/apple/iphone/next/`.
+**3. What happens.** The agent derives a target folder from the URL's domain — `stripe.com/pricing` → `targets/stripe/pricing/` — parks your four files in its `artifacts/`, crops the screenshot into section references, resolves the CSS cascade by hand, writes a spec per section, dispatches a builder per spec, assembles the page, visually diffs it against your screenshot, then converts the result into that folder's `next/`.
+
+Every site you clone gets its own folder. They never collide, and nothing for a target is written outside it.
 
 **4. Run it:**
 
 ```bash
-cd targets/apple/iphone/next
+cd targets/<site>/<page>/next
 npm install && npm run dev
 ```
 
-### The result
+### Worked example
 
-That prompt produces this — every image served from `public/assets/`, nothing fetched from Apple:
+Running the above against `https://www.apple.com/iphone/` — with the four artifacts in `~/Downloads/` — produces [`targets/apple/iphone/`](targets/apple/iphone/) and this page. Every image is served from `public/assets/`; nothing is fetched from apple.com at runtime:
 
 ![Cloned apple.com/iphone rendered by the generated Next.js app](docs/example-apple-iphone.png)
 
@@ -106,9 +110,25 @@ targets/      one folder per cloned site — nothing for a target lives outside 
 
 Downloaded assets under `next/public/assets/` are gitignored — they're third-party binaries and fully regenerable by rerunning the converter.
 
-## Example target
+The folder name comes from the URL's registrable domain, minus `www.` and the TLD — `https://stripe.com/pricing` → `targets/stripe/pricing/`, `https://linear.app` → `targets/linear/`. Several pages of one site share a site folder.
 
-[`targets/apple/iphone/`](targets/apple/iphone/) — apple.com/iphone. 11 components, 35 assets localized, the image accordion ported to a client component, `next build` passes and `/` prerenders as static.
+## What it handles
+
+Works well on anything whose appearance is carried by HTML and CSS: marketing and landing pages, docs sites, pricing pages, blogs, dashboards, component galleries. Utility-class HTML (Tailwind and friends) works too — there the classes *are* the spec, and the reconnaissance phase adapts.
+
+Where you should expect manual work:
+
+| Situation | What happens |
+|---|---|
+| Client-rendered SPA | Capture the *rendered* DOM, not the empty shell the server returns, or there's nothing to clone |
+| Behavior driven by the site's own JS | The converter drops `<script>` blocks; you port the behaviors it lists to client components |
+| `<canvas>` / WebGL / video-driven scenes | Not reconstructible from CSS — the screenshot tells you they exist, and they're reported as `UNVERIFIED` |
+| Licensed webfonts | Not carried over; substitute or self-host a file you have rights to |
+| Auth-walled or geo-varying pages | Fine, as long as you captured the artifacts while looking at what you want cloned |
+
+## Reproducing the bundled example
+
+[`targets/apple/iphone/`](targets/apple/iphone/) — 11 components, 35 assets localized, the image accordion ported to a client component, `next build` passes and `/` prerenders as static.
 
 ```bash
 cd targets/apple/iphone/next
