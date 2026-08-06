@@ -9,9 +9,9 @@ The clone runs on four inputs — but **you only have to give it the URL.** It c
 | Input | Where it comes from |
 |---|---|
 | `url` | You |
-| `screenshot` | Captured — full-page, after scrolling so lazy content renders |
-| `css` | Captured — every stylesheet the page loads, `@import` chains and inline `<style>` included |
-| `html` | Captured — the **rendered** DOM from a real browser, not the server's shell |
+| `screenshot` | You, if you have a full-page capture you like — otherwise taken for you, after scrolling so lazy content renders |
+| `css` | Fetched — every stylesheet the page loads, `@import` chains and inline `<style>` included |
+| `html` | Fetched — the **rendered** DOM from a real browser, not the server's shell |
 
 You get back a runnable front-end codebase reproducing that page.
 
@@ -23,15 +23,16 @@ You get back a runnable front-end codebase reproducing that page.
 npm install     # installs playwright + a chromium build
 ```
 
-**Then open Claude Code in this repo and say:**
+**Then open Claude Code in this repo and give it a URL — with or without your own screenshot:**
 
 ```
 /clone-from-artifacts https://stripe.com/pricing
+/clone-from-artifacts https://stripe.com/pricing ~/Downloads/pricing.png
 ```
 
-Or just talk to it — *"clone https://stripe.com/pricing for me"* — and it runs the same workflow.
+Or just talk to it — *"clone https://stripe.com/pricing, here's the full-page screenshot"* — and it runs the same workflow. The HTML and CSS are always fetched for you; the screenshot is only yours to supply if you want it to be.
 
-**Supplying your own artifacts is optional**, for when capture can't reach what you want: a page behind a login, a specific interaction state, a design that's since changed. Pass them and yours are used verbatim, never overwritten:
+**The remaining two artifacts are optional overrides**, for when capture can't reach what you want — a page behind a login, a specific interaction state, a design that's since changed. Anything you pass is used verbatim and never overwritten:
 
 ```
 /clone-from-artifacts <url> [screenshot-path] [css-path] [html-path]

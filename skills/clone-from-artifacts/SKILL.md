@@ -57,8 +57,10 @@ Fail fast — budget 3 tool calls:
 1. **Get the artifacts.** For anything the user did not supply:
 
    ```
-   node scripts/fetch-artifacts.mjs <url>
+   node scripts/fetch-artifacts.mjs <url> [--screenshot <path-the-user-gave-you>]
    ```
+
+   The common case is a URL plus the user's own full-page screenshot: pass theirs with `--screenshot` and let the HTML and CSS be fetched.
 
    It drives a real browser, so a client-rendered page yields the DOM you actually see rather than the server's empty shell. It writes `targets/<site>/[<page>/]artifacts/` — `url.txt`, `page.html` (rendered DOM), `css/` (every stylesheet the page loaded, including `@import` chains and inline `<style>` blocks), `screenshot.png` (full page).
 

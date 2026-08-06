@@ -7,14 +7,26 @@
 //
 //   node scripts/fetch-artifacts.mjs https://stripe.com/pricing
 //   → targets/stripe/pricing/artifacts/{url.txt,page.html,screenshot.png,css/*}
+//
+// Bring your own screenshot — a nicer capture, a state the crawler can't reach —
+// and it is copied in verbatim instead of being taken:
+//
+//   node scripts/fetch-artifacts.mjs <url> --screenshot ~/Downloads/page.png
 
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, copyFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 const args = process.argv.slice(2);
 const url = args[0];
 if (!url || !/^https?:\/\//.test(url)) {
-  console.error('usage: fetch-artifacts.mjs <url> [--out <dir>] [--width 1440]');
+  console.error('usage: fetch-artifacts.mjs <url> [--screenshot <path>] [--out <dir>] [--width 1440]');
+  process.exit(1);
+}
+
+const suppliedShot = args.includes('--screenshot') ? args[args.indexOf('--screenshot') + 1] : null;
+if (suppliedShot && !existsSync(suppliedShot)) {
+  console.error(`screenshot not found: ${suppliedShot}`);
   process.exit(1);
 }
 
@@ -77,7 +89,12 @@ const inline = await page.evaluate(() =>
   [...document.querySelectorAll('style')].map((s) => s.textContent ?? '')
 );
 
-await page.screenshot({ path: path.join(outDir, 'screenshot.png'), fullPage: true });
+const shotPath = path.join(outDir, 'screenshot.png');
+if (suppliedShot) {
+  await copyFile(suppliedShot, shotPath);
+} else {
+  await page.screenshot({ path: shotPath, fullPage: true });
+}
 await browser.close();
 
 await writeFile(path.join(outDir, 'url.txt'), url + '\n');
@@ -102,5 +119,9 @@ for (const [i, body] of inline.entries()) {
 console.log(`✓ ${outDir}`);
 console.log(`  page.html      ${(html.length / 1024).toFixed(0)} KB (rendered DOM)`);
 console.log(`  css/           ${n} stylesheet(s)`);
-console.log(`  screenshot.png full page @ ${width}px`);
+console.log(
+  suppliedShot
+    ? `  screenshot.png copied from ${suppliedShot}`
+    : `  screenshot.png full page @ ${width}px`
+);
 if (!n) console.log('  ! no stylesheets captured — the page may style itself inline only');
