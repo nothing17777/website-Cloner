@@ -1,0 +1,92 @@
+# website-Cloner
+
+Rebuild a webpage from **static artifacts** — no live browser required — and emit a self-contained Next.js app you can deploy and edit.
+
+You supply four inputs:
+
+| Input | What it is |
+|---|---|
+| `url` | The target page URL — used to resolve relative asset paths |
+| `screenshot` | A full-page screenshot of the target |
+| `css` | The target's stylesheet(s), as text |
+| `html` | The target's rendered DOM, as text |
+
+You get back a runnable front-end codebase reproducing that page.
+
+## Why artifacts instead of a live browser
+
+A live-browser cloner can call `getComputedStyle()` on the real page. This one can't — so every value has to be *derived* and *cited*, or explicitly marked unknown.
+
+| Live-browser technique | What this project does instead |
+|---|---|
+| `getComputedStyle()` per element | Parse the supplied CSS, match selectors against the supplied HTML, cascade by hand |
+| Hover / click / scroll sweeps | Read `:hover`, `:focus`, `@keyframes`, `transition`, `scroll-snap`, `position: sticky` out of the CSS |
+| Screenshots per section | Crop bands out of the single full-page screenshot |
+| Reading assets off the live DOM | Resolve every `src` / `srcset` / `url(...)` against `url` and fetch over HTTP |
+| Resizing the viewport | Read every `@media` block and derive the breakpoints |
+
+The rule that makes it work: **a value you cannot trace to a selector and property is written as `UNVERIFIED`, never guessed.** See [reference/guiding-principles.md](reference/guiding-principles.md).
+
+## Workflow
+
+Driven by the [`clone-from-artifacts`](skills/clone-from-artifacts/SKILL.md) skill:
+
+1. **Static reconnaissance** — screenshot → page topology; HTML → structure and verbatim copy; CSS → resolved values, behaviors, and design tokens. The screenshot is the arbiter when they disagree.
+2. **Foundation** — scaffold, global stylesheet, fonts, icons, assets.
+3. **Spec → build** — one spec file per section, then a builder agent per spec. Never hand a builder a vague section; hand it exact values.
+4. **Assembly** — wire sections in topology order.
+5. **Visual diff** — compare band by band against the input screenshot until the diff is boring.
+6. **Next.js output** — convert to a self-contained app (below).
+
+## Static clone → self-contained Next.js
+
+```bash
+node scripts/to-nextjs.mjs targets/<site>/<page>/build
+```
+
+Writes `next/` beside `build/` and:
+
+- downloads **every** remote asset into `public/assets/` and rewrites the references, so the output has zero runtime dependency on the target's servers
+- splits the body into one component per top-level section
+- transforms HTML → JSX (attribute renaming, void elements self-closed, `style="…"` → style objects)
+- scaffolds an App Router project with the clone's stylesheet as `app/globals.css`
+
+It **drops `<script>` blocks and prints them** — port those to `'use client'` components driven by React state. Start such a file with `// hand-ported` and it survives regeneration; everything else in `components/` is rewritten on each run.
+
+Fonts loaded from the target's own servers are not carried over. Self-host a licensed file via `next/font/local` or substitute, and record the substitution.
+
+## Layout
+
+```
+reference/    methodology — principles, spec template, inspection checklist
+scripts/      to-nextjs.mjs + browser-injectable extractors
+examples/     example extractor output (the JSON shape to emit)
+skills/       the clone-from-artifacts workflow
+targets/      one folder per cloned site — nothing for a target lives outside it
+  <site>/[<page>/]
+    artifacts/          the four inputs, exactly as received
+    design-references/  section crops from the screenshot
+    research/           topology, behaviors, tokens, per-section specs
+    build/              the static clone
+    next/               the generated Next.js app
+    NOTES.md            provenance + outstanding UNVERIFIED values
+```
+
+Downloaded assets under `next/public/assets/` are gitignored — they're third-party binaries and fully regenerable by rerunning the converter.
+
+## Example target
+
+[`targets/apple/iphone/`](targets/apple/iphone/) — apple.com/iphone. 11 components, 35 assets localized, the image accordion ported to a client component, `next build` passes and `/` prerenders as static.
+
+```bash
+cd targets/apple/iphone/next
+npm install
+node ../../../../scripts/to-nextjs.mjs ../build   # repopulate public/assets/
+npm run dev
+```
+
+## Status
+
+Stack for generated clones is Next.js App Router + plain CSS. Tailwind is not wired in; the clone's own stylesheet carries over verbatim.
+
+Clones here are for study. They reproduce third-party content and branding — don't deploy one publicly as if it were the original.
