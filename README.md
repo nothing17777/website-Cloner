@@ -4,35 +4,46 @@ Rebuild **any** webpage from **static artifacts** — no live browser required �
 
 Nothing here is tied to a particular site. You point it at a URL, hand it four files, and it namespaces the whole job under `targets/<site>/` — landing pages, docs sites, dashboards, marketing pages, whatever you can capture. The apple.com/iphone clone in this repo is just the worked example.
 
-You supply four inputs:
+The clone runs on four inputs — but **you only have to give it the URL.** It captures the rest itself:
 
-| Input | What it is |
+| Input | Where it comes from |
 |---|---|
-| `url` | The target page URL — used to resolve relative asset paths |
-| `screenshot` | A full-page screenshot of the target |
-| `css` | The target's stylesheet(s), as text |
-| `html` | The target's rendered DOM, as text |
+| `url` | You |
+| `screenshot` | Captured — full-page, after scrolling so lazy content renders |
+| `css` | Captured — every stylesheet the page loads, `@import` chains and inline `<style>` included |
+| `html` | Captured — the **rendered** DOM from a real browser, not the server's shell |
 
 You get back a runnable front-end codebase reproducing that page.
 
 ## How to use it
 
-**1. Collect the four inputs.** On the target page: save the full-page screenshot, save the rendered DOM (DevTools → Elements → right-click `<html>` → Copy outerHTML), and save each stylesheet from the Network tab. Drop them anywhere — the skill copies them into the target folder itself.
+**Setup, once:**
 
-**2. Open Claude Code in this repo and give it the prompt:**
-
-```
-/clone-from-artifacts <url> <screenshot-path> <css-path> <html-path>
+```bash
+npm install     # installs playwright + a chromium build
 ```
 
-Or in plain language, if you'd rather not use the slash command:
+**Then open Claude Code in this repo and say:**
 
-> Clone `<url>` from these artifacts. Screenshot is at `<screenshot-path>`,
-> the CSS at `<css-path>`, the HTML at `<html-path>`. Follow the
-> clone-from-artifacts skill through Phase 6 so I get a self-contained
-> Next.js app.
+```
+/clone-from-artifacts https://stripe.com/pricing
+```
 
-**3. What happens.** The agent derives a target folder from the URL's domain — `stripe.com/pricing` → `targets/stripe/pricing/` — parks your four files in its `artifacts/`, crops the screenshot into section references, resolves the CSS cascade by hand, writes a spec per section, dispatches a builder per spec, assembles the page, visually diffs it against your screenshot, then converts the result into that folder's `next/`.
+Or just talk to it — *"clone https://stripe.com/pricing for me"* — and it runs the same workflow.
+
+**Supplying your own artifacts is optional**, for when capture can't reach what you want: a page behind a login, a specific interaction state, a design that's since changed. Pass them and yours are used verbatim, never overwritten:
+
+```
+/clone-from-artifacts <url> [screenshot-path] [css-path] [html-path]
+```
+
+**What happens.** The agent derives a target folder from the URL's domain — `stripe.com/pricing` → `targets/stripe/pricing/` — captures the artifacts into its `artifacts/`, crops the screenshot into section references, resolves the CSS cascade by hand, writes a spec per section, dispatches a builder per spec, assembles the page, visually diffs it against the screenshot, then converts the result into that folder's `next/`.
+
+The capture step is a plain script if you want it on its own:
+
+```bash
+node scripts/fetch-artifacts.mjs https://stripe.com/pricing
+```
 
 Every site you clone gets its own folder. They never collide, and nothing for a target is written outside it.
 
@@ -45,17 +56,19 @@ npm install && npm run dev
 
 ### Worked example
 
-Running the above against `https://www.apple.com/iphone/` — with the four artifacts in `~/Downloads/` — produces [`targets/apple/iphone/`](targets/apple/iphone/) and this page. Every image is served from `public/assets/`; nothing is fetched from apple.com at runtime:
+Running `/clone-from-artifacts https://www.apple.com/iphone/` produces [`targets/apple/iphone/`](targets/apple/iphone/) and this page. Every image is served from `public/assets/`; nothing is fetched from apple.com at runtime:
 
 ![Cloned apple.com/iphone rendered by the generated Next.js app](docs/example-apple-iphone.png)
 
-## Why artifacts instead of a live browser
+## Why artifacts, not a live browser session
 
-A live-browser cloner can call `getComputedStyle()` on the real page. This one can't — so every value has to be *derived* and *cited*, or explicitly marked unknown.
+The browser is used **once**, to capture. Everything after that reads the four files.
 
-| Live-browser technique | What this project does instead |
+That's deliberate. A cloner that stays attached to the live page re-queries it whenever it's unsure, and its output silently depends on whatever the site was serving that minute. Capturing first makes the run reproducible, reviewable, and re-runnable offline — and it forces every value to be *derived and cited* from an artifact, or explicitly marked unknown.
+
+| Live-session technique | What this project does instead |
 |---|---|
-| `getComputedStyle()` per element | Parse the supplied CSS, match selectors against the supplied HTML, cascade by hand |
+| `getComputedStyle()` per element | Parse the captured CSS, match selectors against the captured DOM, cascade by hand |
 | Hover / click / scroll sweeps | Read `:hover`, `:focus`, `@keyframes`, `transition`, `scroll-snap`, `position: sticky` out of the CSS |
 | Screenshots per section | Crop bands out of the single full-page screenshot |
 | Reading assets off the live DOM | Resolve every `src` / `srcset` / `url(...)` against `url` and fetch over HTTP |
@@ -95,7 +108,9 @@ Fonts loaded from the target's own servers are not carried over. Self-host a lic
 
 ```
 reference/    methodology — principles, spec template, inspection checklist
-scripts/      to-nextjs.mjs + browser-injectable extractors
+scripts/      fetch-artifacts.mjs (url → the four inputs)
+              to-nextjs.mjs (static clone → Next.js app)
+              + browser-injectable extractors
 examples/     example extractor output (the JSON shape to emit)
 skills/       the clone-from-artifacts workflow
 targets/      one folder per cloned site — nothing for a target lives outside it
@@ -120,11 +135,11 @@ Where you should expect manual work:
 
 | Situation | What happens |
 |---|---|
-| Client-rendered SPA | Capture the *rendered* DOM, not the empty shell the server returns, or there's nothing to clone |
+| Client-rendered SPA | Handled — capture runs a real browser and dumps the rendered DOM |
 | Behavior driven by the site's own JS | The converter drops `<script>` blocks; you port the behaviors it lists to client components |
 | `<canvas>` / WebGL / video-driven scenes | Not reconstructible from CSS — the screenshot tells you they exist, and they're reported as `UNVERIFIED` |
 | Licensed webfonts | Not carried over; substitute or self-host a file you have rights to |
-| Auth-walled or geo-varying pages | Fine, as long as you captured the artifacts while looking at what you want cloned |
+| Auth-walled, bot-walled, or geo-varying pages | Automatic capture can't reach these — capture them yourself and pass the paths |
 
 ## Reproducing the bundled example
 

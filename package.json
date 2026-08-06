@@ -1,0 +1,13 @@
+{
+  "name": "website-cloner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "capture": "node scripts/fetch-artifacts.mjs",
+    "to-nextjs": "node scripts/to-nextjs.mjs",
+    "postinstall": "playwright install chromium"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

@@ -1,13 +1,17 @@
 ---
 name: clone-from-artifacts
-description: Rebuild a website from static artifacts — a URL, a full-page screenshot, the site's CSS, and its HTML — into a clean codebase. Use when the user supplies captured page artifacts rather than asking you to drive a live browser. For live-browser cloning use clone-website instead.
-argument-hint: "<url> <screenshot-path> <css-path> <html-path>"
+description: Rebuild any website into a clean codebase from a URL. Captures the four inputs itself — rendered DOM, stylesheets, full-page screenshot — or uses artifacts the user supplies. Use when asked to clone, copy, or rebuild a webpage.
+argument-hint: "<url> [screenshot-path] [css-path] [html-path]"
 user-invocable: true
 ---
 
 # Clone From Artifacts
 
-You are rebuilding a page from four inputs: a **URL**, a **full-page screenshot**, the **CSS**, and the **HTML**. There is no live page to poke. Everything you claim about the target must be traceable to one of those four files.
+You are rebuilding a page from four inputs: a **URL**, a **full-page screenshot**, the **CSS**, and the **HTML**.
+
+**Only the URL is required from the user.** If they gave you just a link, capture the other three yourself (Pre-Flight step 1). If they supplied their own artifacts — a page behind a login, a state you can't reach, a design that no longer exists at that URL — theirs win; never overwrite a supplied artifact with a fetched one.
+
+Once captured, work from those files alone. There is no live page to poke: everything you claim about the target must be traceable to one of the four.
 
 Read `reference/guiding-principles.md` before starting. The rules there are load-bearing.
 
@@ -50,11 +54,22 @@ Rules:
 
 Fail fast — budget 3 tool calls:
 
-1. All four inputs present and non-empty? Missing any → stop and ask for that one thing.
+1. **Get the artifacts.** For anything the user did not supply:
+
+   ```
+   node scripts/fetch-artifacts.mjs <url>
+   ```
+
+   It drives a real browser, so a client-rendered page yields the DOM you actually see rather than the server's empty shell. It writes `targets/<site>/[<page>/]artifacts/` — `url.txt`, `page.html` (rendered DOM), `css/` (every stylesheet the page loaded, including `@import` chains and inline `<style>` blocks), `screenshot.png` (full page).
+
+   If it fails — network, bot wall, login wall, timeout — report the exact error and ask the user for that artifact by hand. Do not fall back to a plain `curl` of the HTML and pretend it's the rendered DOM.
+
+   Artifacts the user supplied go into `artifacts/` as-is and are never overwritten by a capture.
+
 2. Screenshot opens as an image; HTML parses; CSS is text (not a 404 page).
 3. Note the CSS shape: one file, many files, `<style>` blocks inline in the HTML, or inline `style=` attributes only (Tailwind-style utility HTML has no useful stylesheet — the classes *are* the spec). Which one you have changes Phase 1 entirely.
-4. Derive the site folder from `url` per **Workspace Layout**, then create it: `targets/<site>/[<page>/]{artifacts/css,design-references,research/components,build}`.
-5. Park the four inputs in `artifacts/` immediately — copy the screenshot and HTML in, write `url.txt`, save each stylesheet under `artifacts/css/`. Work from those copies, never from the original locations. If a stylesheet is only linked, resolve its href against `url` and fetch it now; a non-200 or empty body is reported at once, not discovered in Phase 1c.
+4. Create the rest of the site folder per **Workspace Layout**: `targets/<site>/[<page>/]{design-references,research/components,build}`.
+5. Work from the copies in `artifacts/`, never from the original locations or the network.
 
 ## Phase 1: Static Reconnaissance
 
