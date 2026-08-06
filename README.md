@@ -13,6 +13,38 @@ You supply four inputs:
 
 You get back a runnable front-end codebase reproducing that page.
 
+## How to use it
+
+**1. Collect the four inputs.** On the target page: save the full-page screenshot, save the rendered DOM (DevTools → Elements → right-click `<html>` → Copy outerHTML), and save each stylesheet from the Network tab. Drop them anywhere — the skill copies them into the target folder itself.
+
+**2. Open Claude Code in this repo and give it the prompt:**
+
+```
+/clone-from-artifacts https://www.apple.com/iphone/ ~/Downloads/iphone.png ~/Downloads/iphone.css ~/Downloads/iphone.html
+```
+
+Or in plain language, if you'd rather not use the slash command:
+
+> Clone https://www.apple.com/iphone/ from these artifacts. Screenshot is at
+> ~/Downloads/iphone.png, the CSS at ~/Downloads/iphone.css, the HTML at
+> ~/Downloads/iphone.html. Follow the clone-from-artifacts skill through
+> Phase 6 so I get a self-contained Next.js app.
+
+**3. What happens.** The agent parks the inputs in `targets/apple/iphone/artifacts/`, crops the screenshot into section references, resolves the CSS cascade by hand, writes a spec per section, dispatches a builder per spec, assembles the page, visually diffs it against your screenshot, then converts the result into `targets/apple/iphone/next/`.
+
+**4. Run it:**
+
+```bash
+cd targets/apple/iphone/next
+npm install && npm run dev
+```
+
+### The result
+
+That prompt produces this — every image served from `public/assets/`, nothing fetched from Apple:
+
+![Cloned apple.com/iphone rendered by the generated Next.js app](docs/example-apple-iphone.png)
+
 ## Why artifacts instead of a live browser
 
 A live-browser cloner can call `getComputedStyle()` on the real page. This one can't — so every value has to be *derived* and *cited*, or explicitly marked unknown.
