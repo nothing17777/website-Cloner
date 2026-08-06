@@ -1,0 +1,13 @@
+# dependencies / build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Downloaded third-party assets. Regenerate with:
+#   node scripts/to-nextjs.mjs targets/<site>/<page>/build
+targets/*/*/next/public/assets/
+targets/*/next/public/assets/
+
+.DS_Store

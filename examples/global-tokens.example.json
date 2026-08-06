@@ -1,0 +1,387 @@
+{
+  "fontsByTag": {
+    "h3": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "28.8px",
+      "fontWeight": "700",
+      "lineHeight": "43.2px",
+      "letterSpacing": "normal",
+      "color": "rgb(222, 222, 222)",
+      "textTransform": "uppercase"
+    },
+    "h4": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "25.6px",
+      "fontWeight": "700",
+      "lineHeight": "38.4px",
+      "letterSpacing": "normal",
+      "color": "rgb(222, 222, 222)",
+      "textTransform": "none"
+    },
+    "p": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "27.2px",
+      "fontWeight": "500",
+      "lineHeight": "26.52px",
+      "letterSpacing": "-0.2px",
+      "color": "rgb(222, 222, 222)",
+      "textTransform": "uppercase"
+    },
+    "a": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "letterSpacing": "0.1px",
+      "color": "rgb(10, 135, 187)",
+      "textTransform": "none"
+    },
+    "span": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "16px",
+      "letterSpacing": "0.1px",
+      "color": "rgb(255, 255, 255)",
+      "textTransform": "none"
+    },
+    "button": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "16px",
+      "letterSpacing": "normal",
+      "color": "rgb(255, 255, 255)",
+      "textTransform": "none"
+    },
+    "body": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "letterSpacing": "normal",
+      "color": "rgb(222, 222, 222)",
+      "textTransform": "none"
+    },
+    "li": {
+      "fontFamily": "\"Alegreya Sans\", sans-serif",
+      "fontSize": "16px",
+      "fontWeight": "400",
+      "lineHeight": "24px",
+      "letterSpacing": "0.1px",
+      "color": "rgb(222, 222, 222)",
+      "textTransform": "none"
+    }
+  },
+  "allFontFamilies": [
+    "\"Times New Roman\"",
+    "\"Alegreya Sans\", sans-serif",
+    "Menlo, \"Ubuntu Mono\", source-code-pro, monospace",
+    "monospace"
+  ],
+  "fontLinks": [
+    "https://fonts.gstatic.com/",
+    "https://s3.duellinksmeta.com/",
+    "https://imgserv.duellinksmeta.com/",
+    "https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700;800&display=swap",
+    "https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700;800&display=swap"
+  ],
+  "styleSheets": [
+    "https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@300;400;500;700;800&display=swap",
+    "https://www.masterduelmeta.com/_app/immutable/assets/pages/__layout.svelte-4c6cf8c2.css",
+    "https://www.masterduelmeta.com/_app/immutable/assets/pages/__error.svelte-a5f592af.css",
+    "https://config.playwire.com/1024485/v2/websites/73327/styles.css"
+  ],
+  "topColors": [
+    [
+      "rgb(222, 222, 222)",
+      375
+    ],
+    [
+      "rgb(0, 0, 0)",
+      160
+    ],
+    [
+      "rgb(255, 255, 255)",
+      32
+    ],
+    [
+      "rgb(0, 177, 21)",
+      24
+    ],
+    [
+      "rgba(255, 255, 255, 0.9)",
+      12
+    ],
+    [
+      "rgb(10, 135, 187)",
+      9
+    ],
+    [
+      "rgb(255, 0, 0)",
+      5
+    ],
+    [
+      "rgba(255, 255, 255, 0.467)",
+      5
+    ],
+    [
+      "rgb(74, 74, 74)",
+      4
+    ],
+    [
+      "rgb(86, 178, 239)",
+      3
+    ],
+    [
+      "rgb(93, 93, 93)",
+      3
+    ],
+    [
+      "rgb(209, 13, 13)",
+      1
+    ],
+    [
+      "rgb(247, 106, 146)",
+      1
+    ]
+  ],
+  "topBackgrounds": [
+    [
+      "rgba(8, 13, 120, 0.05)",
+      14
+    ],
+    [
+      "rgb(222, 222, 222)",
+      6
+    ],
+    [
+      "rgb(56, 89, 121)",
+      4
+    ],
+    [
+      "rgb(167, 36, 0)",
+      4
+    ],
+    [
+      "rgba(36, 59, 85, 0.4)",
+      3
+    ],
+    [
+      "rgba(255, 255, 255, 0.2)",
+      3
+    ],
+    [
+      "rgb(10, 135, 187)",
+      3
+    ],
+    [
+      "rgb(0, 20, 39)",
+      2
+    ],
+    [
+      "rgb(13, 46, 76)",
+      2
+    ],
+    [
+      "rgb(186, 42, 42)",
+      2
+    ],
+    [
+      "rgb(29, 88, 143)",
+      2
+    ],
+    [
+      "rgba(255, 255, 255, 0.04)",
+      2
+    ],
+    [
+      "rgb(59, 152, 240)",
+      2
+    ],
+    [
+      "rgb(0, 27, 53)",
+      1
+    ],
+    [
+      "rgb(0, 0, 0)",
+      1
+    ],
+    [
+      "rgb(0, 112, 186)",
+      1
+    ],
+    [
+      "rgba(0, 5, 19, 0.8)",
+      1
+    ],
+    [
+      "rgba(0, 0, 0, 0.482)",
+      1
+    ],
+    [
+      "rgb(158, 139, 36)",
+      1
+    ],
+    [
+      "rgb(7, 19, 31)",
+      1
+    ],
+    [
+      "rgb(34, 175, 0)",
+      1
+    ],
+    [
+      "rgb(255, 83, 73)",
+      1
+    ],
+    [
+      "rgba(28, 28, 28, 0.42)",
+      1
+    ],
+    [
+      "rgba(10, 10, 10, 0.75)",
+      1
+    ]
+  ],
+  "favicons": [
+    {
+      "rel": "manifest",
+      "href": "https://www.masterduelmeta.com/manifest_22_01_2022.json",
+      "sizes": "",
+      "type": ""
+    },
+    {
+      "rel": "apple-touch-icon",
+      "href": "https://s3.duellinksmeta.com/img/icons/apple-touch-icon.jpg",
+      "sizes": "180x180",
+      "type": ""
+    },
+    {
+      "rel": "icon",
+      "href": "https://s3.duellinksmeta.com/img/icons/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "rel": "icon",
+      "href": "https://s3.duellinksmeta.com/img/icons/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "rel": "mask-icon",
+      "href": "https://s3.duellinksmeta.com/img/icons/safari-pinned-tab.svg",
+      "sizes": "",
+      "type": ""
+    },
+    {
+      "rel": "shortcut icon",
+      "href": "https://s3.duellinksmeta.com/img/icons/favicon.ico",
+      "sizes": "",
+      "type": ""
+    }
+  ],
+  "meta": [
+    {
+      "name": "viewport",
+      "content": "width=device-width,initial-scale=1.0"
+    },
+    {
+      "name": "apple-mobile-web-app-title",
+      "content": "Master Duel Meta"
+    },
+    {
+      "name": "application-name",
+      "content": "Master Duel Meta"
+    },
+    {
+      "name": "msapplication-TileColor",
+      "content": "#603cba"
+    },
+    {
+      "name": "msapplication-config",
+      "content": "/browserconfig.xml"
+    },
+    {
+      "name": "theme-color",
+      "content": "#001427"
+    },
+    {
+      "name": "robots",
+      "content": "index,follow"
+    },
+    {
+      "name": "googlebot",
+      "content": "index,follow"
+    },
+    {
+      "name": "description",
+      "content": "Master Duel Meta has the best, most competitive information about the game. We post news, leaks, decks, tier lists, tournaments, guides, reviews and event reports!"
+    },
+    {
+      "name": "og:site_name",
+      "content": "Yu-Gi-Oh! Master Duel Meta"
+    },
+    {
+      "name": "og:title",
+      "content": "Yu-Gi-Oh! Master Duel Meta"
+    },
+    {
+      "name": "og:description",
+      "content": "Master Duel Meta has the best, most competitive information about the game. We post news, leaks, decks, tier lists, tournaments, guides, reviews and event reports!"
+    },
+    {
+      "name": "og:url",
+      "content": "https://www.masterduelmeta.com/"
+    },
+    {
+      "name": "og:type",
+      "content": "website"
+    },
+    {
+      "name": "og:image",
+      "content": "/_app/immutable/assets/mdm-square-ed14942a.webp"
+    },
+    {
+      "name": "og:image:alt",
+      "content": "Master Duel Meta Logo Square"
+    },
+    {
+      "name": "twitter:card",
+      "content": "summary"
+    },
+    {
+      "name": "twitter:site",
+      "content": "@DuelLinksMeta"
+    },
+    {
+      "name": "twitter:title",
+      "content": "Yu-Gi-Oh! Master Duel Meta"
+    },
+    {
+      "name": "twitter:description",
+      "content": "Master Duel Meta has the best, most competitive information about the game. We post news, leaks, decks, tier lists, tournaments, guides, reviews and event reports!"
+    },
+    {
+      "name": "twitter:image",
+      "content": "/_app/immutable/assets/mdm-square-ed14942a.webp"
+    },
+    {
+      "name": "twitter:image:alt",
+      "content": "Master Duel Meta Logo"
+    }
+  ],
+  "title": "Yu-Gi-Oh! Master Duel Meta",
+  "htmlClasses": "",
+  "bodyClasses": "",
+  "bodyStyles": {
+    "backgroundColor": "rgb(0, 27, 53)",
+    "backgroundImage": "none",
+    "color": "rgb(222, 222, 222)",
+    "fontFamily": "\"Alegreya Sans\", sans-serif",
+    "fontSize": "16px"
+  },
+  "lenis": false,
+  "scrollHeight": 2729
+}
